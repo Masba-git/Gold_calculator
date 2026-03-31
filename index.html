@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Gold Calculator - Bangladesh Units</title>
+    <title>Gold Calculator - Bangladesh Live Rates</title>
     <style>
         * {
             margin: 0;
@@ -19,7 +19,7 @@
         }
         
         .container {
-            max-width: 500px;
+            max-width: 550px;
             margin: 0 auto;
             background: white;
             border-radius: 20px;
@@ -40,8 +40,67 @@
         }
         
         .header p {
-            font-size: 14px;
+            font-size: 12px;
             opacity: 0.9;
+        }
+        
+        .date-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 11px;
+        }
+        
+        .live-prices {
+            background: #f0f0f0;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .price-card {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .price-card.selected {
+            border-color: #f5576c;
+            background: #fff0f2;
+        }
+        
+        .price-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .price-type {
+            font-weight: bold;
+            font-size: 14px;
+            color: #f5576c;
+        }
+        
+        .price-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .price-label {
+            font-size: 10px;
+            color: #666;
         }
         
         .content {
@@ -72,11 +131,11 @@
         }
         
         .unit-box label {
-            font-size: 12px;
+            font-size: 11px;
             margin-bottom: 5px;
         }
         
-        input {
+        input, select {
             width: 100%;
             padding: 12px;
             border: 2px solid #e0e0e0;
@@ -86,7 +145,7 @@
             transition: border-color 0.3s;
         }
         
-        input:focus {
+        input:focus, select:focus {
             outline: none;
             border-color: #f5576c;
         }
@@ -114,6 +173,59 @@
             cursor: pointer;
         }
         
+        .deduction-group {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .deduction-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .deduction-row label {
+            margin-bottom: 0;
+            min-width: 60px;
+            font-size: 13px;
+        }
+        
+        .deduction-row input {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+        }
+        
+        .deduction-row .percent-sign {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .preset-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .preset-btn {
+            flex: 1;
+            padding: 8px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .preset-btn:hover {
+            background: #f5576c;
+            color: white;
+        }
+        
         button {
             width: 100%;
             padding: 15px;
@@ -125,6 +237,7 @@
             font-weight: bold;
             cursor: pointer;
             transition: transform 0.2s;
+            margin-top: 10px;
         }
         
         button:active {
@@ -198,8 +311,37 @@
             padding: 15px;
             text-align: center;
             background: #f5f5f5;
-            font-size: 12px;
+            font-size: 11px;
             color: #666;
+        }
+        
+        .footer .developer {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #ddd;
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        .refresh-btn {
+            background: #f5576c;
+            padding: 8px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .auto-fetch-status {
+            font-size: 10px;
+            color: #28a745;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        .editable-note {
+            font-size: 11px;
+            color: #f5576c;
+            margin-top: 5px;
+            text-align: center;
         }
         
         @media (max-width: 480px) {
@@ -207,17 +349,13 @@
                 gap: 5px;
             }
             
-            .unit-box label {
-                font-size: 10px;
+            .price-value {
+                font-size: 14px;
             }
             
             input {
                 padding: 8px;
                 font-size: 14px;
-            }
-            
-            .result-item .value {
-                font-size: 18px;
             }
         }
     </style>
@@ -226,7 +364,38 @@
     <div class="container">
         <div class="header">
             <h1>💰 Gold Calculator</h1>
-            <p>Bangladesh Units (Vori, Ana, Roti, Point)</p>
+            <p>Bangladesh Live Rates | Al-Amin Jewellers</p>
+            <div class="date-badge" id="dateDisplay">Loading date...</div>
+        </div>
+        
+        <div class="live-prices">
+            <div style="font-size: 12px; color: #666; margin-bottom: 8px;">
+                📊 Today's Market Rates (Click to select)
+            </div>
+            <div class="price-grid" id="priceGrid">
+                <div class="price-card" data-type="22k" data-price="20980">
+                    <div class="price-type">22 Carat</div>
+                    <div class="price-value">BDT 20,980</div>
+                    <div class="price-label">per gram</div>
+                </div>
+                <div class="price-card" data-type="21k" data-price="20025">
+                    <div class="price-type">21 Carat</div>
+                    <div class="price-value">BDT 20,025</div>
+                    <div class="price-label">per gram</div>
+                </div>
+                <div class="price-card" data-type="18k" data-price="17165">
+                    <div class="price-type">18 Carat</div>
+                    <div class="price-value">BDT 17,165</div>
+                    <div class="price-label">per gram</div>
+                </div>
+                <div class="price-card" data-type="traditional" data-price="13980">
+                    <div class="price-type">Traditional</div>
+                    <div class="price-value">BDT 13,980</div>
+                    <div class="price-label">per gram</div>
+                </div>
+            </div>
+            <button class="refresh-btn" onclick="fetchLivePrices()">🔄 Fetch Live Prices from Al-Amin</button>
+            <div class="auto-fetch-status" id="fetchStatus">✅ Auto-fetch enabled - Prices update every 30 minutes</div>
         </div>
         
         <div class="content">
@@ -270,8 +439,29 @@
             </div>
             
             <div class="input-group">
-                <label>💰 Gold Price per Gram (BDT)</label>
-                <input type="number" id="pricePerGram" value="7500" min="0" step="100">
+                <label>💰 Price per Gram (BDT) <span style="color: #f5576c; font-size: 11px;">(Editable)</span></label>
+                <input type="number" id="pricePerGram" value="20980" min="0" step="100">
+                <div class="editable-note">
+                    ✏️ You can edit this price if market rate changes
+                </div>
+            </div>
+            
+            <div class="deduction-group">
+                <label>💸 Deduction Percentage</label>
+                <div class="deduction-row">
+                    <label>Custom %:</label>
+                    <input type="number" id="customPercentage" value="0" min="0" max="100" step="1">
+                    <span class="percent-sign">%</span>
+                </div>
+                <div class="preset-buttons">
+                    <button class="preset-btn" onclick="setPresetPercentage(0)">0%</button>
+                    <button class="preset-btn" onclick="setPresetPercentage(10)">10%</button>
+                    <button class="preset-btn" onclick="setPresetPercentage(20)">20%</button>
+                    <button class="preset-btn" onclick="setPresetPercentage(30)">30%</button>
+                </div>
+                <div style="font-size: 11px; color: #666; margin-top: 8px;">
+                    💡 Use preset buttons or enter custom percentage
+                </div>
             </div>
             
             <button onclick="calculate()">Calculate Price</button>
@@ -292,20 +482,18 @@
                     <div class="value" id="totalPrice">-</div>
                 </div>
                 
-                <div class="result-item">
-                    <strong>💸 After 10% Deduction</strong>
-                    <div class="value" id="priceAfter10">-</div>
-                </div>
-                
-                <div class="result-item">
-                    <strong>💸 After 20% Deduction</strong>
-                    <div class="value" id="priceAfter20">-</div>
+                <div id="deductionsContainer">
+                    <!-- Dynamic deductions will appear here -->
                 </div>
             </div>
         </div>
         
         <div class="footer">
-            💡 Tip: If you know the gold weight in grams, select "Direct Grams" option
+            📅 Last updated: <span id="lastUpdated">Today</span> from Al-Amin Jewellers<br>
+            💡 Tip: Tap on any gold type above to auto-fill price | Edit price manually if needed<br>
+            <div class="developer">
+                Developed by Md. Masba Ur Rahman
+            </div>
         </div>
     </div>
     
@@ -316,19 +504,183 @@
         const ROTI_TO_VORI = 1/96;
         const POINT_TO_VORI = 1/960;
         
-        // Toggle input methods
-        document.querySelectorAll('input[name="inputType"]').forEach(radio => {
-            radio.addEventListener('change', function() {
-                if (this.value === 'traditional') {
-                    document.getElementById('traditionalInput').style.display = 'block';
-                    document.getElementById('gramsInput').style.display = 'none';
+        let selectedGoldType = '22k';
+        
+        // Current live prices (default from Al-Amin Jewellers)
+        let livePrices = {
+            '22k': 20980,
+            '21k': 20025,
+            '18k': 17165,
+            'traditional': 13980
+        };
+        
+        // Function to fetch live prices from Al-Amin Jewellers website
+        async function fetchLivePrices() {
+            const statusDiv = document.getElementById('fetchStatus');
+            statusDiv.innerHTML = '🔄 Fetching latest prices from Al-Amin Jewellers...';
+            statusDiv.style.color = '#f5576c';
+            
+            try {
+                // Using a CORS proxy to fetch the website content
+                const proxyUrl = 'https://api.allorigins.win/raw?url=';
+                const targetUrl = 'https://www.alaminjewellers.com/gold-price/';
+                
+                const response = await fetch(proxyUrl + encodeURIComponent(targetUrl));
+                const html = await response.text();
+                
+                // Parse the HTML to extract prices
+                const prices = extractPricesFromHTML(html);
+                
+                if (prices) {
+                    livePrices = prices;
+                    updatePriceDisplay();
+                    statusDiv.innerHTML = '✅ Prices updated successfully from Al-Amin Jewellers!';
+                    statusDiv.style.color = '#28a745';
+                    
+                    // Update last updated time
+                    const now = new Date();
+                    document.getElementById('lastUpdated').innerHTML = `${now.toLocaleDateString('bn-BD')} at ${now.toLocaleTimeString()}`;
+                    
+                    setTimeout(() => {
+                        statusDiv.innerHTML = '✅ Auto-fetch enabled - Prices update every 30 minutes';
+                        statusDiv.style.color = '#28a745';
+                    }, 3000);
                 } else {
-                    document.getElementById('traditionalInput').style.display = 'none';
-                    document.getElementById('gramsInput').style.display = 'block';
+                    throw new Error('Could not extract prices');
                 }
-                document.getElementById('result').classList.remove('show');
+            } catch (error) {
+                console.error('Error fetching prices:', error);
+                statusDiv.innerHTML = '⚠️ Could not fetch live prices. Using cached rates. Check internet connection.';
+                statusDiv.style.color = '#ff9800';
+                
+                setTimeout(() => {
+                    statusDiv.innerHTML = '✅ Auto-fetch enabled - Prices update every 30 minutes';
+                    statusDiv.style.color = '#28a745';
+                }, 5000);
+            }
+        }
+        
+        // Extract prices from HTML (using patterns from the website)
+        function extractPricesFromHTML(html) {
+            try {
+                // Look for price patterns in the HTML
+                const patterns = {
+                    '22k': /২২[\s]*ক্যারেট.*?(\d+[,]?\d*)[\s]*টাকা.*?প্রতি[\s]*গ্রাম/,
+                    '21k': /২১[\s]*ক্যারেট.*?(\d+[,]?\d*)[\s]*টাকা.*?প্রতি[\s]*গ্রาม/,
+                    '18k': /১৮[\s]*ক্যারেট.*?(\d+[,]?\d*)[\s]*টাকা.*?প্রতি[\s]*গ্রাম/,
+                    'traditional': /সনাতন.*?(\d+[,]?\d*)[\s]*টাকা.*?প্রতি[\s]*গ্রাম/
+                };
+                
+                // Alternative patterns for English text
+                const englishPatterns = {
+                    '22k': /22[\s]*CARAT.*?(\d+[,]?\d*)/i,
+                    '21k': /21[\s]*CARAT.*?(\d+[,]?\d*)/i,
+                    '18k': /18[\s]*CARAT.*?(\d+[,]?\d*)/i,
+                    'traditional': /TRADITIONAL.*?(\d+[,]?\d*)/i
+                };
+                
+                let extractedPrices = {};
+                
+                // Try Bangla patterns first
+                for (let [type, pattern] of Object.entries(patterns)) {
+                    const match = html.match(pattern);
+                    if (match) {
+                        let price = match[1].replace(/,/g, '');
+                        extractedPrices[type] = parseInt(price);
+                    }
+                }
+                
+                // If Bangla patterns didn't work, try English patterns
+                if (Object.keys(extractedPrices).length === 0) {
+                    for (let [type, pattern] of Object.entries(englishPatterns)) {
+                        const match = html.match(pattern);
+                        if (match && match[1]) {
+                            let price = match[1].replace(/,/g, '');
+                            extractedPrices[type] = parseInt(price);
+                        }
+                    }
+                }
+                
+                // If we have at least 3 prices, consider it successful
+                if (Object.keys(extractedPrices).length >= 3) {
+                    return extractedPrices;
+                }
+                
+                return null;
+            } catch (error) {
+                console.error('Error extracting prices:', error);
+                return null;
+            }
+        }
+        
+        // Auto-fetch prices every 30 minutes
+        setInterval(() => {
+            fetchLivePrices();
+        }, 30 * 60 * 1000); // 30 minutes
+        
+        // Initial fetch after 5 seconds
+        setTimeout(() => {
+            fetchLivePrices();
+        }, 5000);
+        
+        // Set today's date
+        function setDate() {
+            const today = new Date();
+            const banglaMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            const date = today.getDate();
+            const month = banglaMonths[today.getMonth()];
+            const year = today.getFullYear();
+            const weekdays = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+            const weekday = weekdays[today.getDay()];
+            
+            document.getElementById('dateDisplay').innerHTML = `${weekday}, ${date} ${month} ${year}`;
+            document.getElementById('lastUpdated').innerHTML = `${date} ${month} ${year}`;
+        }
+        
+        // Select gold type
+        function selectGoldType(type, price) {
+            selectedGoldType = type;
+            
+            document.querySelectorAll('.price-card').forEach(card => {
+                card.classList.remove('selected');
+                if(card.getAttribute('data-type') === type) {
+                    card.classList.add('selected');
+                }
             });
-        });
+            
+            document.getElementById('pricePerGram').value = price;
+            
+            if(document.getElementById('result').classList.contains('show')) {
+                calculate();
+            }
+        }
+        
+        // Set preset percentage
+        function setPresetPercentage(percentage) {
+            document.getElementById('customPercentage').value = percentage;
+            if(document.getElementById('result').classList.contains('show')) {
+                calculate();
+            }
+        }
+        
+        function updatePriceDisplay() {
+            const priceCards = document.querySelectorAll('.price-card');
+            priceCards.forEach(card => {
+                const type = card.getAttribute('data-type');
+                const price = livePrices[type];
+                if(price) {
+                    const priceValue = card.querySelector('.price-value');
+                    if(priceValue) {
+                        priceValue.innerHTML = `BDT ${price.toLocaleString()}`;
+                    }
+                    card.setAttribute('data-price', price);
+                }
+            });
+            
+            if(selectedGoldType && livePrices[selectedGoldType]) {
+                document.getElementById('pricePerGram').value = livePrices[selectedGoldType];
+            }
+        }
         
         function convertToGrams(vori, ana, roti, point) {
             let totalVori = vori + (ana * ANA_TO_VORI) + (roti * ROTI_TO_VORI) + (point * POINT_TO_VORI);
@@ -351,7 +703,6 @@
             
             let point = Math.round(remainingRoti * 10);
             
-            // Adjust for overflow
             if (point >= 10) {
                 roti += 1;
                 point -= 10;
@@ -382,7 +733,6 @@
                 let roti = parseFloat(document.getElementById('roti').value) || 0;
                 let point = parseFloat(document.getElementById('point').value) || 0;
                 
-                // Validation
                 if (ana > 15) {
                     alert('Ana cannot be more than 15!');
                     return;
@@ -422,13 +772,64 @@
             let priceAfter10 = totalPrice * 0.90;
             let priceAfter20 = totalPrice * 0.80;
             
+            let customPercent = parseFloat(document.getElementById('customPercentage').value) || 0;
+            let priceAfterCustom = totalPrice * (1 - customPercent / 100);
+            
             document.getElementById('weightDisplay').innerHTML = `${grams.toFixed(3)} grams`;
             document.getElementById('totalPrice').innerHTML = `BDT ${formatNumber(totalPrice)}`;
-            document.getElementById('priceAfter10').innerHTML = `BDT ${formatNumber(priceAfter10)}`;
-            document.getElementById('priceAfter20').innerHTML = `BDT ${formatNumber(priceAfter20)}`;
+            
+            // Build deductions container dynamically
+            const deductionsContainer = document.getElementById('deductionsContainer');
+            deductionsContainer.innerHTML = '';
+            
+            // Always show 10% deduction
+            const div10 = document.createElement('div');
+            div10.className = 'result-item';
+            div10.innerHTML = `<strong>💸 After 10% Deduction</strong><div class="value">BDT ${formatNumber(priceAfter10)}</div>`;
+            deductionsContainer.appendChild(div10);
+            
+            // Always show 20% deduction
+            const div20 = document.createElement('div');
+            div20.className = 'result-item';
+            div20.innerHTML = `<strong>💸 After 20% Deduction</strong><div class="value">BDT ${formatNumber(priceAfter20)}</div>`;
+            deductionsContainer.appendChild(div20);
+            
+            // Show custom deduction only if it's not 10% or 20%
+            if (customPercent > 0 && customPercent !== 10 && customPercent !== 20) {
+                const divCustom = document.createElement('div');
+                divCustom.className = 'result-item';
+                divCustom.innerHTML = `<strong>💸 After ${customPercent}% Deduction</strong><div class="value">BDT ${formatNumber(priceAfterCustom)}</div>`;
+                deductionsContainer.appendChild(divCustom);
+            }
             
             document.getElementById('result').classList.add('show');
         }
+        
+        // Setup event listeners for price cards
+        function setupPriceCards() {
+            const cards = document.querySelectorAll('.price-card');
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const type = card.getAttribute('data-type');
+                    const price = parseFloat(card.getAttribute('data-price'));
+                    selectGoldType(type, price);
+                });
+            });
+        }
+        
+        // Toggle input methods
+        document.querySelectorAll('input[name="inputType"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'traditional') {
+                    document.getElementById('traditionalInput').style.display = 'block';
+                    document.getElementById('gramsInput').style.display = 'none';
+                } else {
+                    document.getElementById('traditionalInput').style.display = 'none';
+                    document.getElementById('gramsInput').style.display = 'block';
+                }
+                document.getElementById('result').classList.remove('show');
+            });
+        });
         
         // Allow Enter key to calculate
         document.querySelectorAll('input').forEach(input => {
@@ -438,6 +839,20 @@
                 }
             });
         });
+        
+        // Make price per gram editable - add listener for auto-calculate
+        document.getElementById('pricePerGram').addEventListener('input', function() {
+            if(document.getElementById('result').classList.contains('show')) {
+                calculate();
+            }
+        });
+        
+        // Initialize
+        setDate();
+        setupPriceCards();
+        selectGoldType('22k', 20980);
+        
+        console.log('Gold Calculator Ready - Auto-fetching prices from Al-Amin Jewellers');
     </script>
 </body>
 </html>
