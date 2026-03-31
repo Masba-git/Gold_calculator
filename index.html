@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Gold Calculator - Bangladesh Units</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .unit-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .unit-box {
+            text-align: center;
+        }
+        
+        .unit-box label {
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+        
+        .radio-group {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .radio-option input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .radio-option label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #f5576c;
+        }
+        
+        .result-item strong {
+            color: #f5576c;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .result-item .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .result-item .small {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .price-highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .price-highlight .value {
+            color: white;
+        }
+        
+        .price-highlight strong {
+            color: white;
+        }
+        
+        .footer {
+            padding: 15px;
+            text-align: center;
+            background: #f5f5f5;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        @media (max-width: 480px) {
+            .unit-row {
+                gap: 5px;
+            }
+            
+            .unit-box label {
+                font-size: 10px;
+            }
+            
+            input {
+                padding: 8px;
+                font-size: 14px;
+            }
+            
+            .result-item .value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Gold Calculator</h1>
+            <p>Bangladesh Units (Vori, Ana, Roti, Point)</p>
+        </div>
+        
+        <div class="content">
+            <div class="radio-group">
+                <div class="radio-option">
+                    <input type="radio" name="inputType" id="traditional" value="traditional" checked>
+                    <label for="traditional">📿 Traditional Units (Vori, Ana, Roti, Point)</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" name="inputType" id="grams" value="grams">
+                    <label for="grams">⚖️ Direct Grams</label>
+                </div>
+            </div>
+            
+            <div id="traditionalInput">
+                <div class="unit-row">
+                    <div class="unit-box">
+                        <label>Vori</label>
+                        <input type="number" id="vori" value="0" min="0" step="1">
+                    </div>
+                    <div class="unit-box">
+                        <label>Ana (0-15)</label>
+                        <input type="number" id="ana" value="0" min="0" max="15" step="1">
+                    </div>
+                    <div class="unit-box">
+                        <label>Roti (0-5)</label>
+                        <input type="number" id="roti" value="0" min="0" max="5" step="1">
+                    </div>
+                    <div class="unit-box">
+                        <label>Point (0-9)</label>
+                        <input type="number" id="point" value="0" min="0" max="9" step="1">
+                    </div>
+                </div>
+            </div>
+            
+            <div id="gramsInput" style="display: none;">
+                <div class="input-group">
+                    <label>⚖️ Weight in Grams</label>
+                    <input type="number" id="gramsWeight" value="0" min="0" step="0.001">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>💰 Gold Price per Gram (BDT)</label>
+                <input type="number" id="pricePerGram" value="7500" min="0" step="100">
+            </div>
+            
+            <button onclick="calculate()">Calculate Price</button>
+            
+            <div id="result" class="result">
+                <div class="result-item">
+                    <strong>📊 Gold Quantity</strong>
+                    <div class="value" id="quantityDisplay">-</div>
+                </div>
+                
+                <div class="result-item">
+                    <strong>⚖️ Weight in Grams</strong>
+                    <div class="value" id="weightDisplay">-</div>
+                </div>
+                
+                <div class="result-item price-highlight">
+                    <strong>💰 Total Price</strong>
+                    <div class="value" id="totalPrice">-</div>
+                </div>
+                
+                <div class="result-item">
+                    <strong>💸 After 10% Deduction</strong>
+                    <div class="value" id="priceAfter10">-</div>
+                </div>
+                
+                <div class="result-item">
+                    <strong>💸 After 20% Deduction</strong>
+                    <div class="value" id="priceAfter20">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            💡 Tip: If you know the gold weight in grams, select "Direct Grams" option
+        </div>
+    </div>
+    
+    <script>
+        // Conversion constants
+        const VORI_TO_GRAM = 11.664;
+        const ANA_TO_VORI = 1/16;
+        const ROTI_TO_VORI = 1/96;
+        const POINT_TO_VORI = 1/960;
+        
+        // Toggle input methods
+        document.querySelectorAll('input[name="inputType"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'traditional') {
+                    document.getElementById('traditionalInput').style.display = 'block';
+                    document.getElementById('gramsInput').style.display = 'none';
+                } else {
+                    document.getElementById('traditionalInput').style.display = 'none';
+                    document.getElementById('gramsInput').style.display = 'block';
+                }
+                document.getElementById('result').classList.remove('show');
+            });
+        });
+        
+        function convertToGrams(vori, ana, roti, point) {
+            let totalVori = vori + (ana * ANA_TO_VORI) + (roti * ROTI_TO_VORI) + (point * POINT_TO_VORI);
+            return totalVori * VORI_TO_GRAM;
+        }
+        
+        function convertToTraditional(grams) {
+            let totalVori = grams / VORI_TO_GRAM;
+            
+            let vori = Math.floor(totalVori);
+            let remainingVori = totalVori - vori;
+            
+            let anaDecimal = remainingVori * 16;
+            let ana = Math.floor(anaDecimal);
+            let remainingAna = anaDecimal - ana;
+            
+            let rotiDecimal = remainingAna * 6;
+            let roti = Math.floor(rotiDecimal);
+            let remainingRoti = rotiDecimal - roti;
+            
+            let point = Math.round(remainingRoti * 10);
+            
+            // Adjust for overflow
+            if (point >= 10) {
+                roti += 1;
+                point -= 10;
+            }
+            if (roti >= 6) {
+                ana += 1;
+                roti -= 6;
+            }
+            if (ana >= 16) {
+                vori += 1;
+                ana -= 16;
+            }
+            
+            return { vori, ana, roti, point };
+        }
+        
+        function formatNumber(num) {
+            return num.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        function calculate() {
+            let inputType = document.querySelector('input[name="inputType"]:checked').value;
+            let grams, traditionalText;
+            
+            if (inputType === 'traditional') {
+                let vori = parseFloat(document.getElementById('vori').value) || 0;
+                let ana = parseFloat(document.getElementById('ana').value) || 0;
+                let roti = parseFloat(document.getElementById('roti').value) || 0;
+                let point = parseFloat(document.getElementById('point').value) || 0;
+                
+                // Validation
+                if (ana > 15) {
+                    alert('Ana cannot be more than 15!');
+                    return;
+                }
+                if (roti > 5) {
+                    alert('Roti cannot be more than 5!');
+                    return;
+                }
+                if (point > 9) {
+                    alert('Point cannot be more than 9!');
+                    return;
+                }
+                
+                grams = convertToGrams(vori, ana, roti, point);
+                traditionalText = `${vori} Vori, ${ana} Ana, ${roti} Roti, ${point} Point`;
+                document.getElementById('quantityDisplay').innerHTML = traditionalText;
+            } else {
+                grams = parseFloat(document.getElementById('gramsWeight').value) || 0;
+                let traditional = convertToTraditional(grams);
+                traditionalText = `${traditional.vori} Vori, ${traditional.ana} Ana, ${traditional.roti} Roti, ${traditional.point} Point`;
+                document.getElementById('quantityDisplay').innerHTML = `${grams.toFixed(3)} grams<br><span class="small">≈ ${traditionalText}</span>`;
+            }
+            
+            let pricePerGram = parseFloat(document.getElementById('pricePerGram').value) || 0;
+            
+            if (grams <= 0) {
+                alert('Please enter a valid weight!');
+                return;
+            }
+            
+            if (pricePerGram <= 0) {
+                alert('Please enter a valid price!');
+                return;
+            }
+            
+            let totalPrice = grams * pricePerGram;
+            let priceAfter10 = totalPrice * 0.90;
+            let priceAfter20 = totalPrice * 0.80;
+            
+            document.getElementById('weightDisplay').innerHTML = `${grams.toFixed(3)} grams`;
+            document.getElementById('totalPrice').innerHTML = `BDT ${formatNumber(totalPrice)}`;
+            document.getElementById('priceAfter10').innerHTML = `BDT ${formatNumber(priceAfter10)}`;
+            document.getElementById('priceAfter20').innerHTML = `BDT ${formatNumber(priceAfter20)}`;
+            
+            document.getElementById('result').classList.add('show');
+        }
+        
+        // Allow Enter key to calculate
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calculate();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
